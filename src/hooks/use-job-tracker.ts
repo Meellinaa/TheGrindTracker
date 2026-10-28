@@ -3,8 +3,15 @@ import { safeStatus, type AppStatus, type Job } from "@/data/jobs";
 import { saveResumeData, loadResumeData, deleteResumeData } from "@/lib/resume-store";
 
 /** Strip big base64 payloads before writing to localStorage (files live in IndexedDB). */
-const stripForStorage = (s: JobState): JobState =>
-  s.resumeFile ? { ...s, resumeFile: { ...s.resumeFile, dataUrl: "" } } : s;
+const stripForStorage = (s: JobState): JobState => {
+  const out: JobState = { ...s };
+  if (out.resumeFile) out.resumeFile = { ...out.resumeFile, dataUrl: "" };
+  if (out.coverLetter) out.coverLetter = { ...out.coverLetter, dataUrl: "" };
+  return out;
+};
+
+/** IndexedDB key for a cover letter (kept separate from the resume file). */
+export const coverLetterKey = (id: string) => `${id}::cover-letter`;
 
 export type ResumeFile = { name: string; dataUrl: string; size: number };
 export type TimelineEvent = { date: string; status: AppStatus; note?: string };
@@ -17,6 +24,7 @@ export type JobState = {
   appliedOn?: string;
   notes?: string;
   resumeFile?: ResumeFile;
+  coverLetter?: ResumeFile;
   timeline?: TimelineEvent[];
 };
 
