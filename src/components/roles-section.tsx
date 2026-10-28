@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, Trash2, ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { STATUS_META } from "@/data/jobs";
 import { roleKey, type JobState, type Role } from "@/hooks/use-job-tracker";
-import { DateField, ResumeUploader, StatusButtons } from "@/components/track-fields";
+import { CoverLetterUploader, DateField, ResumeUploader, StatusButtons } from "@/components/track-fields";
 
 export function RolesSection({
   jobId,
@@ -112,6 +112,7 @@ export function RolesSection({
                   <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
                     <StatusButtons value={st.status} onChange={(s) => update(key, { status: s })} compact />
                     <ResumeUploader state={st} onChange={(p) => update(key, p)} idSuffix={key} />
+                    <CoverLetterUploader state={st} onChange={(p) => update(key, p)} idSuffix={key} />
                     <div className="grid grid-cols-2 gap-2">
                       <DateField label="Opens" value={st.opensOn} onChange={(v) => update(key, { opensOn: v })} />
                       <DateField label="Closes" value={st.closesOn} onChange={(v) => update(key, { closesOn: v })} />
