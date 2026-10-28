@@ -117,6 +117,77 @@ export function ResumeUploader({
   );
 }
 
+export function CoverLetterUploader({
+  state,
+  onChange,
+  idSuffix = "",
+}: {
+  state: JobState;
+  onChange: (patch: Partial<JobState>) => void;
+  idSuffix?: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Please pick a file under 5MB 💗");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rf: ResumeFile = { name: file.name, dataUrl: reader.result as string, size: file.size };
+      onChange({ coverLetter: rf });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const id = `cover-letter-${idSuffix}`;
+
+  return (
+    <div className="rounded-xl border border-dashed border-border/60 p-3 bg-muted/30">
+      <div className="flex items-center justify-between gap-2 mb-1">
+        <label htmlFor={id} className="text-sm font-medium cursor-pointer">
+          ✉️ Cover letter <span className="text-xs text-muted-foreground font-normal">(optional)</span>
+        </label>
+      </div>
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".pdf,.doc,.docx"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleFile(f);
+        }}
+      />
+
+      {state.coverLetter ? (
+        <div className="flex items-center gap-2 text-xs mb-2">
+          <a
+            href={state.coverLetter.dataUrl}
+            download={state.coverLetter.name}
+            className="flex-1 truncate font-semibold text-primary hover:underline"
+          >
+            📎 {state.coverLetter.name}
+          </a>
+          <Button size="sm" variant="ghost" onClick={() => onChange({ coverLetter: undefined })}>
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground mb-2">
+          No cover letter yet — attach one if the posting asks for it.
+        </p>
+      )}
+
+      <Button size="sm" variant="outline" className="w-full rounded-lg" onClick={() => inputRef.current?.click()}>
+        <Upload className="h-3.5 w-3.5 mr-2" /> {state.coverLetter ? "Replace cover letter" : "Upload cover letter (PDF/DOC)"}
+      </Button>
+    </div>
+  );
+}
+
 export function DateField({
   label,
   value,

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import { DateField, LabeledInput, ResumeUploader, StatusButtons, STATUSES } from "@/components/track-fields";
+import { CoverLetterUploader, DateField, LabeledInput, ResumeUploader, StatusButtons, STATUSES } from "@/components/track-fields";
 import { RolesSection } from "@/components/roles-section";
 import {
   Select,
@@ -155,7 +155,7 @@ function Dashboard() {
   const exportCsv = () => {
     const headers = [
       "Company", "Role", "Country", "Category", "Status", "Applied Date",
-      "Opening Date", "Closing Date", "Resume Ready", "Resume File", "Job Link", "Notes",
+      "Opening Date", "Closing Date", "Resume Ready", "Resume File", "Cover Letter File", "Job Link", "Notes",
     ];
     const rows: string[][] = [];
     for (const j of enriched) {
@@ -167,6 +167,7 @@ function Dashboard() {
           j.company, role.title, j.country ?? "", j.category, STATUS_META[state.status].label,
           state.appliedOn ?? "", state.opensOn ?? "", state.closesOn ?? "",
           state.resumeReady ? "Yes" : "No", state.resumeFile?.name ?? "",
+          state.coverLetter?.name ?? "",
           role.link ?? j.link, state.notes ?? j.notes,
         ]);
       }
@@ -701,6 +702,9 @@ function JobCard({
           </div>
 
           <ResumeUploader state={state} onChange={onChange} idSuffix={job.id} />
+
+          <CoverLetterUploader state={state} onChange={onChange} idSuffix={job.id} />
+
 
           <div className="grid grid-cols-2 gap-3">
             <DateField label="Opens" value={state.opensOn} onChange={(v) => onChange({ opensOn: v })} />

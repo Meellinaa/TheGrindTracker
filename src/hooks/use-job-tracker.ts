@@ -3,8 +3,15 @@ import { safeStatus, type AppStatus, type Job } from "@/data/jobs";
 import { saveResumeData, loadResumeData, deleteResumeData } from "@/lib/resume-store";
 
 /** Strip big base64 payloads before writing to localStorage (files live in IndexedDB). */
-const stripForStorage = (s: JobState): JobState =>
-  s.resumeFile ? { ...s, resumeFile: { ...s.resumeFile, dataUrl: "" } } : s;
+const stripForStorage = (s: JobState): JobState => {
+  const out: JobState = { ...s };
+  if (out.resumeFile) out.resumeFile = { ...out.resumeFile, dataUrl: "" };
+  if (out.coverLetter) out.coverLetter = { ...out.coverLetter, dataUrl: "" };
+  return out;
+};
+
+/** IndexedDB key for a cover letter (kept separate from the resume file). */
+export const coverLetterKey = (id: string) => `${id}::cover-letter`;
 
 export type ResumeFile = { name: string; dataUrl: string; size: number };
 export type TimelineEvent = { date: string; status: AppStatus; note?: string };
@@ -17,6 +24,7 @@ export type JobState = {
   appliedOn?: string;
   notes?: string;
   resumeFile?: ResumeFile;
+  coverLetter?: ResumeFile;
   timeline?: TimelineEvent[];
 };
 
@@ -74,23 +82,28 @@ export function useJobTracker() {
       if (raw) {
         const stored: Record<string, JobState> = JSON.parse(raw);
         setMap(stored);
-        // Re-attach resume payloads from IndexedDB; migrate any still inline.
+        // Re-attach resume + cover letter payloads from IndexedDB; migrate any still inline.
         for (const [id, st] of Object.entries(stored)) {
-          if (!st.resumeFile) continue;
-          if (st.resumeFile.dataUrl) {
-            saveResumeData(id, st.resumeFile.dataUrl).catch(() => {});
-          } else {
-            loadResumeData(id)
-              .then((dataUrl) => {
-                if (!dataUrl) return;
-                setMap((prev) => {
-                  const current = prev[id];
-                  if (!current?.resumeFile) return prev;
-                  return { ...prev, [id]: { ...current, resumeFile: { ...current.resumeFile, dataUrl } } };
-                });
-              })
-              .catch(() => {});
-          }
+          const attach = (slot: "resumeFile" | "coverLetter", key: string) => {
+            const file = st[slot];
+            if (!file) return;
+            if (file.dataUrl) {
+              saveResumeData(key, file.dataUrl).catch(() => {});
+            } else {
+              loadResumeData(key)
+                .then((dataUrl) => {
+                  if (!dataUrl) return;
+                  setMap((prev) => {
+                    const current = prev[id];
+                    if (!current?.[slot]) return prev;
+                    return { ...prev, [id]: { ...current, [slot]: { ...current[slot]!, dataUrl } } };
+                  });
+                })
+                .catch(() => {});
+            }
+          };
+          attach("resumeFile", id);
+          attach("coverLetter", coverLetterKey(id));
         }
       }
       const rawC = localStorage.getItem(CUSTOM_KEY);
@@ -168,6 +181,11 @@ export function useJobTracker() {
       if (patch.resumeFile?.dataUrl) saveResumeData(id, patch.resumeFile.dataUrl).catch(() => {});
       if (!patch.resumeFile) deleteResumeData(id).catch(() => {});
     }
+    if ("coverLetter" in patch) {
+      const clKey = coverLetterKey(id);
+      if (patch.coverLetter?.dataUrl) saveResumeData(clKey, patch.coverLetter.dataUrl).catch(() => {});
+      if (!patch.coverLetter) deleteResumeData(clKey).catch(() => {});
+    }
     setMap((prev) => {
       const current = prev[id] ?? defaultState;
       const next: JobState = { ...current, ...patch };
@@ -190,6 +208,7 @@ export function useJobTracker() {
   const removeCustomJob = useCallback((id: string) => {
     setCustomJobs((prev) => prev.filter((j) => j.id !== id));
     deleteResumeData(id).catch(() => {});
+    deleteResumeData(coverLetterKey(id)).catch(() => {});
     setMap((prev) => {
       const rest: Record<string, JobState> = {};
       for (const [k, v] of Object.entries(prev)) {
@@ -221,7 +240,9 @@ export function useJobTracker() {
 
   const removeRole = useCallback((jobId: string, roleId: string) => {
     setRolesByJob((prev) => ({ ...prev, [jobId]: (prev[jobId] ?? []).filter((r) => r.id !== roleId) }));
-    deleteResumeData(roleKey(jobId, roleId)).catch(() => {});
+    const key = roleKey(jobId, roleId);
+    deleteResumeData(key).catch(() => {});
+    deleteResumeData(coverLetterKey(key)).catch(() => {});
     setMap((prev) => {
       const { [roleKey(jobId, roleId)]: _, ...rest } = prev;
       return rest;
