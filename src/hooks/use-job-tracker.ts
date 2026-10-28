@@ -82,23 +82,28 @@ export function useJobTracker() {
       if (raw) {
         const stored: Record<string, JobState> = JSON.parse(raw);
         setMap(stored);
-        // Re-attach resume payloads from IndexedDB; migrate any still inline.
+        // Re-attach resume + cover letter payloads from IndexedDB; migrate any still inline.
         for (const [id, st] of Object.entries(stored)) {
-          if (!st.resumeFile) continue;
-          if (st.resumeFile.dataUrl) {
-            saveResumeData(id, st.resumeFile.dataUrl).catch(() => {});
-          } else {
-            loadResumeData(id)
-              .then((dataUrl) => {
-                if (!dataUrl) return;
-                setMap((prev) => {
-                  const current = prev[id];
-                  if (!current?.resumeFile) return prev;
-                  return { ...prev, [id]: { ...current, resumeFile: { ...current.resumeFile, dataUrl } } };
-                });
-              })
-              .catch(() => {});
-          }
+          const attach = (slot: "resumeFile" | "coverLetter", key: string) => {
+            const file = st[slot];
+            if (!file) return;
+            if (file.dataUrl) {
+              saveResumeData(key, file.dataUrl).catch(() => {});
+            } else {
+              loadResumeData(key)
+                .then((dataUrl) => {
+                  if (!dataUrl) return;
+                  setMap((prev) => {
+                    const current = prev[id];
+                    if (!current?.[slot]) return prev;
+                    return { ...prev, [id]: { ...current, [slot]: { ...current[slot]!, dataUrl } } };
+                  });
+                })
+                .catch(() => {});
+            }
+          };
+          attach("resumeFile", id);
+          attach("coverLetter", coverLetterKey(id));
         }
       }
       const rawC = localStorage.getItem(CUSTOM_KEY);
@@ -175,6 +180,11 @@ export function useJobTracker() {
     if ("resumeFile" in patch) {
       if (patch.resumeFile?.dataUrl) saveResumeData(id, patch.resumeFile.dataUrl).catch(() => {});
       if (!patch.resumeFile) deleteResumeData(id).catch(() => {});
+    }
+    if ("coverLetter" in patch) {
+      const clKey = coverLetterKey(id);
+      if (patch.coverLetter?.dataUrl) saveResumeData(clKey, patch.coverLetter.dataUrl).catch(() => {});
+      if (!patch.coverLetter) deleteResumeData(clKey).catch(() => {});
     }
     setMap((prev) => {
       const current = prev[id] ?? defaultState;
