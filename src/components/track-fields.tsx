@@ -163,7 +163,7 @@ export function CoverLetterUploader({
       />
 
       {state.coverLetter ? (
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-xs mb-2">
           <a
             href={state.coverLetter.dataUrl}
             download={state.coverLetter.name}
@@ -171,26 +171,18 @@ export function CoverLetterUploader({
           >
             📎 {state.coverLetter.name}
           </a>
-          <Button size="sm" variant="ghost" onClick={() => inputRef.current?.click()}>
-            Replace
-          </Button>
           <Button size="sm" variant="ghost" onClick={() => onChange({ coverLetter: undefined })}>
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground mb-2">
           No cover letter yet — attach one if the posting asks for it.
         </p>
       )}
 
-      <Button
-        size="sm"
-        variant="outline"
-        className={`w-full rounded-lg mt-2 ${state.coverLetter ? "" : "hidden"}`}
-        onClick={() => inputRef.current?.click()}
-      >
-        <Upload className="h-3.5 w-3.5 mr-2" /> Upload cover letter (PDF/DOC)
+      <Button size="sm" variant="outline" className="w-full rounded-lg" onClick={() => inputRef.current?.click()}>
+        <Upload className="h-3.5 w-3.5 mr-2" /> {state.coverLetter ? "Replace cover letter" : "Upload cover letter (PDF/DOC)"}
       </Button>
     </div>
   );
