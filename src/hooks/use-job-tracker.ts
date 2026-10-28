@@ -208,6 +208,7 @@ export function useJobTracker() {
   const removeCustomJob = useCallback((id: string) => {
     setCustomJobs((prev) => prev.filter((j) => j.id !== id));
     deleteResumeData(id).catch(() => {});
+    deleteResumeData(coverLetterKey(id)).catch(() => {});
     setMap((prev) => {
       const rest: Record<string, JobState> = {};
       for (const [k, v] of Object.entries(prev)) {
