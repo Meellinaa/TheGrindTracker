@@ -1,5 +1,6 @@
 
 ## Tasks
+- [x] Add brief falling confetti for offers and occasional return visits without changing saved tracker data.
 - [x] Companies A–Z view + per-company roles tracking
 - [x] Fix PDF upload error (storage quota) — move resume files to IndexedDB
 - [x] Replace tabs with one practical company-first view

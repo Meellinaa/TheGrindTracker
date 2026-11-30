@@ -99,3 +99,17 @@
   box-shadow: var(--shadow-card);
 }
 
+.offer-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 100; }
+.offer-confetti-piece { position: absolute; top: -20px; width: 8px; height: 12px; animation: offer-confetti-fall linear both; }
+.offer-confetti-piece:nth-child(3n) { border-radius: 50%; width: 9px; height: 9px; }
+.offer-confetti-color-0 { background: var(--primary); }
+.offer-confetti-color-1 { background: var(--accent); }
+.offer-confetti-color-2 { background: var(--success); }
+.offer-confetti-color-3 { background: var(--warning); }
+.offer-confetti-color-4 { background: var(--info); }
+@keyframes offer-confetti-fall {
+  from { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  to { transform: translate3d(var(--confetti-drift), calc(100dvh + 40px), 0) rotate(var(--confetti-spin)); }
+}
+@media (prefers-reduced-motion: reduce) { .offer-confetti { display: none; } }
+

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { CoverLetterUploader, DateField, LabeledInput, ResumeUploader, StatusButtons, STATUSES } from "@/components/track-fields";
 import { RolesSection } from "@/components/roles-section";
+import { OfferCelebration } from "@/components/offer-celebration";
 import {
   Select,
   SelectContent,
@@ -69,6 +70,7 @@ function Dashboard() {
     rolesByJob,
     addRole,
     removeRole,
+    map,
     hydrated,
   } = useJobTracker();
   const [query, setQuery] = useState("");
@@ -393,6 +395,7 @@ function Dashboard() {
       </main>
 
       <AddJobDialog open={addOpen} onOpenChange={setAddOpen} onAdd={addCustomJob} />
+      <OfferCelebration map={map} hydrated={hydrated} />
       <TimelineDialog open={timelineOpen} onOpenChange={setTimelineOpen} jobs={enriched} />
     </div>
   );

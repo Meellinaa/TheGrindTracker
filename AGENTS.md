@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Offer celebrations observe hydrated tracking state without modifying it; keep cooldowns in separate session storage to protect application data.
