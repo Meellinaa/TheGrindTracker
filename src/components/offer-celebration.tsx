@@ -17,17 +17,29 @@ export function OfferCelebration({ map, hydrated }: { map: Record<string, JobSta
       try { lastCelebrated.current = Number(sessionStorage.getItem(SESSION_KEY)) || 0; } catch { /* Session storage is optional. */ }
     }
     previous.current = offers;
-    const now = Date.now();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !shouldCelebrateOffer(offers.size > 0, newOffer, lastCelebrated.current, now)) return;
-    lastCelebrated.current = now;
-    try { sessionStorage.setItem(SESSION_KEY, String(now)); } catch { /* Never change tracker storage. */ }
-    setPieces(Array.from({ length: 75 }, () => ({
-      left: `${Math.random() * 100}%`,
-      "--confetti-drift": `${(Math.random() - 0.5) * 160}px`,
-      "--confetti-spin": `${(Math.random() - 0.5) * 1440}deg`,
-      animationDuration: `${3.5 + Math.random() * 2}s`,
-      animationDelay: `${Math.random() * 0.7}s`,
-    } as CSSProperties)));
+    const celebrate = (isNewOffer = false) => {
+      const now = Date.now();
+      if (document.visibilityState !== "visible" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !shouldCelebrateOffer(offers.size > 0, isNewOffer, lastCelebrated.current, now)) return;
+      lastCelebrated.current = now;
+      try { sessionStorage.setItem(SESSION_KEY, String(now)); } catch { /* Never change tracker storage. */ }
+      setPieces(Array.from({ length: 75 }, () => ({
+        left: `${Math.random() * 100}%`,
+        "--confetti-drift": `${(Math.random() - 0.5) * 160}px`,
+        "--confetti-spin": `${(Math.random() - 0.5) * 1440}deg`,
+        animationDuration: `${3.5 + Math.random() * 2}s`,
+        animationDelay: `${Math.random() * 0.7}s`,
+      } as CSSProperties)));
+    };
+    celebrate(newOffer);
+    if (offers.size === 0) return;
+    // Existing offers celebrate again without any status edits or reloads.
+    const timer = window.setInterval(() => celebrate(), 30_000);
+    const onVisible = () => celebrate();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [map, hydrated]);
 
   useEffect(() => {
