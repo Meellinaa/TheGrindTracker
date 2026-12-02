@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { JOBS, STATUS_META, groupOf, PASSED_STATUSES, type AppStatus, type Job } from "@/data/jobs";
 import { useJobTracker, roleKey, type JobState, type Role } from "@/hooks/use-job-tracker";
@@ -39,6 +39,7 @@ import {
   Clock,
   Building2,
   Briefcase,
+  UsersRound,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -225,6 +226,11 @@ function Dashboard() {
             </div>
           </div>
           <div className="flex gap-2 flex-wrap">
+             <Button asChild variant="secondary">
+              <Link to="/networking">
+                <UsersRound className="h-4 w-4 mr-2" /> People to meet 💌
+              </Link>
+             </Button>
              <Button onClick={() => setTimelineOpen(true)} variant="secondary">
               <Clock className="h-4 w-4 mr-2" /> Timeline
             </Button>
